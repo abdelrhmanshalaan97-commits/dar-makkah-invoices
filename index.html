@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head><meta charset="utf-8">
+<title>فواتير جملة دار مكة</title>
+<meta name="claude:search" content="نظام فواتير ومحاسبة بسيط لمبيعات الجملة لكتب دار مكة العالمية. يختار المستخدم الكتاب من اسمه فيظهر سعره، ثم يحفظ الفاتورة وينزلها PDF أو صورة، ويسجل الدفعات ويتابع رصيد كل عميل. واجهة عربية كحلية وبيضاء مناسبة للموبايل. Wholesale book invoice maker and simple accounts tracker.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#101a3f">
+<link rel="manifest" href="manifest.json"><link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<style>
+@font-face{font-family:Tajawal;font-weight:400;font-display:swap;src:url(fonts/arabic-400.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Tajawal;font-weight:400;font-display:swap;src:url(fonts/latin-400.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026,U+2212}
+@font-face{font-family:Tajawal;font-weight:500;font-display:swap;src:url(fonts/arabic-500.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Tajawal;font-weight:500;font-display:swap;src:url(fonts/latin-500.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026,U+2212}
+@font-face{font-family:Tajawal;font-weight:700;font-display:swap;src:url(fonts/arabic-700.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Tajawal;font-weight:700;font-display:swap;src:url(fonts/latin-700.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026,U+2212}
+@font-face{font-family:Tajawal;font-weight:800;font-display:swap;src:url(fonts/arabic-800.woff2) format('woff2');unicode-range:U+0600-06FF,U+0750-077F,U+200C-200F,U+FB50-FDFF,U+FE70-FEFC}
+@font-face{font-family:Tajawal;font-weight:800;font-display:swap;src:url(fonts/latin-800.woff2) format('woff2');unicode-range:U+0000-00FF,U+2013-2026,U+2212}
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0c1122);--ink:light-dark(#10172e,#eef0f7);--soft:light-dark(#f1f2f6,#19203a);--mut:light-dark(#5a6178,#a6adc4);--line:light-dark(#d9dce6,#2d3656);--navy:#101a3f;--red:light-dark(#8f1d22,#ff9a94);--btn:light-dark(#101a3f,#dfe4fb);--btnink:light-dark(#fff,#101a3f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Tajawal,Tahoma,sans-serif;overflow-x:clip}
+button,input{font:inherit;color:inherit;min-height:44px;border-radius:8px}
+input{width:100%;background:var(--bg);border:1px solid var(--mut);padding:8px 12px}
+button{background:var(--soft);border:0;padding:8px 16px;font-weight:700;cursor:pointer}
+button.main{background:var(--btn);color:var(--btnink)}button.warn{color:var(--red)}button:disabled{opacity:.5}
+:focus-visible{outline:3px solid #6d8bff;outline-offset:1px}
+label{display:block;font-weight:500;color:var(--mut);font-size:15px}
+h1{font-size:18px;margin:0;color:#fff;font-weight:700}h2{font-size:26px;line-height:1.2;margin:0 0 16px}
+main{max-width:860px;margin:auto;padding:22px 16px 90px}bdi,.num{font-variant-numeric:tabular-nums}
+.row{display:flex;flex-wrap:wrap;gap:10px}.mut{color:var(--mut);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--navy);padding:14px 16px 0}header>div{max-width:828px;margin:auto;display:flex;align-items:center;justify-content:space-between;gap:12px}
+header img{width:150px;background:#fff;padding:7px 9px;border-radius:6px;display:block}
+nav{max-width:828px;margin:12px auto 0;display:grid;grid-template-columns:repeat(4,1fr)}
+nav button{background:none;color:#c9d0ea;border-radius:8px 8px 0 0;padding:8px 2px}nav button[aria-current=page]{background:var(--bg);color:var(--ink)}
+#msg{position:fixed;inset:auto 16px 16px;margin:auto;max-width:480px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:8px;text-align:center;z-index:9}
+#off{background:#8f1d22;color:#fff;padding:10px 16px;text-align:center}
+</style>
+<header><div><h1>مبيعات الجملة</h1><img id="logo" src="logo.png" alt="دار مكة العالمية"></div>
+<nav><button data-t="new">فاتورة</button><button data-t="list">الفواتير</button><button data-t="cust">الحسابات</button><button data-t="books">الكتب</button></nav></header>
+<div id="off" hidden></div>
+<main>
+<style>
+.form{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:22px}.form .w{grid-column:1/-1}
+#res{border:1px solid var(--line);border-radius:8px;margin-top:6px;max-height:330px;overflow:auto}
+#res button{display:flex;width:100%;gap:12px;justify-content:space-between;align-items:center;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);font-weight:400}
+#res button:hover{background:var(--soft)}#res b,.ln b,.bk b{display:block;line-height:1.35;font-weight:700}.pr{font-weight:800;font-size:18px;white-space:nowrap}
+.ln{display:grid;grid-template-columns:1fr auto;gap:8px 12px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ln .c{grid-column:1/-1;display:grid;grid-template-columns:150px 1fr auto;gap:10px;align-items:end}
+.q{display:grid;grid-template-columns:44px 1fr 44px;gap:3px}.q input{padding:4px;text-align:center}.q button{padding:0;font-size:20px}.ln .x{padding:0 12px;background:none}
+.lt{font-weight:800;font-size:18px;min-width:84px;text-align:end;line-height:44px}
+#sum{background:var(--navy);color:#fff;border-radius:10px;padding:16px;margin:18px 0 12px;display:grid;gap:4px}#sum div{display:flex;justify-content:space-between}#sum .big{font-size:26px;font-weight:800;line-height:1.3}
+.it{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;font-weight:400}.it b{font-size:17px}.it .e{text-align:end}.due{color:var(--red);font-weight:700}
+.kp{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:10px;margin-bottom:12px}.kp div{padding:12px}.kp b{display:block;font-size:clamp(16px,4.6vw,26px);line-height:1.3}
+.bk{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.empty{background:var(--soft);padding:26px 16px;border-radius:10px;text-align:center}
+@media(max-width:420px){.ln .c{grid-template-columns:138px 1fr auto;gap:8px}.lt{min-width:70px;font-size:16px}}
+</style>
+<section id="new">
+<h2 id="nt">فاتورة جديدة</h2>
+<div class="form"><label class="w">العميل<input id="cust" list="cl" autocomplete="off" placeholder="اسم المكتبة أو الدار"></label><datalist id="cl"></datalist>
+<label>رقم الفاتورة<input id="num" inputmode="numeric"></label><label>التاريخ<input id="date" type="date"></label>
+<label class="w">الحالة أو ملاحظة<input id="note" placeholder="مثال: التسليم آخر يوم في المعرض"></label></div>
+<label for="find">أضف كتابًا بالاسم</label><input id="find" type="search" autocomplete="off" placeholder="اكتب جزءًا من اسم الكتاب أو المؤلف"><div id="res" hidden></div>
+<div id="lines"></div>
+<label style="max-width:150px;margin-top:16px">خصم إضافي %<input id="disc" inputmode="decimal" placeholder="0"></label>
+<div id="sum"></div>
+<div class="row"><button class="main" id="save" style="flex:1">حفظ الفاتورة</button><button id="clear">مسح</button></div>
+</section>
+<section id="list" hidden><h2>الفواتير</h2><div class="row" style="margin-bottom:8px"><input id="fl" type="search" placeholder="بحث بالعميل أو رقم الفاتورة" style="flex:1 1 200px"><button id="csv">تصدير CSV</button></div><div id="invs"></div></section>
+<section id="cust-v" hidden><h2>حسابات العملاء</h2><div class="kp" id="kp"></div><div id="custs"></div></section>
+<section id="books" hidden><h2>الكتب وأسعار الجملة</h2>
+<div class="form"><label class="w">بحث<input id="fb" type="search" placeholder="اسم الكتاب أو المؤلف"></label><label>نسبة الجملة من سعر الكتالوج %<input id="rate" inputmode="decimal"></label></div>
+<p class="mut">غيّر أي سعر ويُحفظ مباشرة. افرغ الخانة للرجوع إلى السعر الأصلي. الفواتير المحفوظة لا تتأثر.</p><div id="bks"></div></section>
+<p class="mut" style="margin:36px 0 0"><span id="who"></span> <button id="out" style="margin-inline-start:8px">خروج</button></p>
+</main>
+<style>
+.ro #save,.ro #edit,.ro #del,.ro #padd,.ro #pays button{display:none}
+#login{width:min(420px,calc(100% - 32px))}#login form{padding:22px;display:grid;gap:14px}#login img{width:190px;background:#fff;padding:8px;border-radius:6px}
+dialog{border:0;padding:0;width:min(860px,100%);max-width:100%;max-height:100%;background:var(--bg);color:var(--ink);border-radius:10px}dialog::backdrop{background:#0009}
+#dlg>div{padding:16px}#dlg canvas{width:100%;display:block;border:1px solid var(--line);margin-bottom:10px;background:#fff}
+#pays div{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line)}
+</style>
+<dialog id="dlg"><div>
+<div class="row" style="justify-content:space-between;align-items:center;margin-bottom:12px"><h2 id="dt" style="margin:0"></h2><button id="close">إغلاق</button></div>
+<div class="row" style="margin-bottom:14px"><button class="main" id="pdf" style="flex:1">تنزيل PDF</button><button id="png" style="flex:1">تنزيل صورة</button><button id="shr" style="flex:1" hidden>مشاركة PDF</button><button id="edit">تعديل</button><button id="del" class="warn">حذف</button></div>
+<div id="pages"></div>
+<h2 style="font-size:21px;margin:18px 0 6px">الدفعات</h2><div id="bal"></div><div id="pays"></div>
+<div class="form" style="margin:12px 0"><label>المبلغ $<input id="pa" inputmode="decimal"></label><label>تاريخ الدفعة<input id="pd" type="date"></label><button class="main w" id="padd">تسجيل دفعة</button></div>
+</div></dialog>
+<dialog id="login"><form id="lf"><img src="logo.png" alt="دار مكة العالمية"><h2 style="margin:0">فواتير الجملة</h2><label>رمز الدخول<input id="lc" type="password" autocomplete="current-password" dir="ltr" required></label><button class="main" id="lb">دخول</button><p id="le" class="due" role="alert" style="margin:0;min-height:24px"></p></form></dialog>
+<div id="msg" role="status" hidden></div>
+<script src="config.js"></script><script src="api.js"></script>
+<script>
+{
+// [رقم الكتالوج, الاسم, السطر الثاني, المؤلف, سعر الكتالوج, سعر صافٍ ثابت أو 0]
+const DM='Dar Makkah International',BK=[
+[1,"The Qur'an – Arabic Text with English Meanings","القرآن الكريم، مجلد",DM,22,0],
+[2,"The Quran Juz Amma – Arabic with English Meanings","جزء عم، غلاف",DM,3,0],
+[3,"The Quran – The Last Quarter (Rub' Yasin)","الربع الأخير، ربع يس، غلاف",DM,9.99,0],
+[4,"The All-Powerful and Most Strong One's Bestowal – Forty Hadith","فتح القوي المتين، مجلد","Abdul-Muhsin Abbad Al-Badr",18,0],
+[5,"Distinctive Characteristics in the Propagate Sunnah","أعلام السنة المشهورة، مجلدان","Hafidah Al-Hakami",54,0],
+[6,"Elucidation of the Fundamentals of Religion (Al-Ibanah)","الإبانة في أصول الديانة، مجلد","Ali Ibn Ismail Al-Ash'ari",14,0],
+[7,"A Concise Thematic Tafsir of the Quran","تيسير اللطيف المنان، 3 مجلدات","Abdurrahman Ibn Nasir As-Sadi",60,0],
+[8,"Garden of the Righteous (Riyad As-Saliheen)","رياض الصالحين، إنجليزي، مجلد","An-Nawawi",12,0],
+[9,"The Description of Salah (The Prayer) – Hardcover","صفة الصلاة، مجلد فاخر، 222 صفحة","Muhammad Bin Salih Al-Uthaimeen",14,0],
+[10,"The Description of Salah (The Prayer) – Hardback","صفة الصلاة، 237 صفحة","Muhammad Bin Salih Al-Uthaimeen",13,0],
+[11,"A Gift to the Reader – Sharh as-Sunnah – Hardcover","شرح السنة، مجلدان، 827 صفحة","Saleh Al-Fawzan",45,0],
+[12,"A Gift to the Reader – Sharh as-Sunnah – Hardback","شرح السنة، مجلدان، 824 صفحة","Saleh Al-Fawzan",40,0],
+[13,"The Explanation of Imam An-Nawawi's Forty Hadith – Hardcover","المنحة الربانية في شرح الأربعين النووية، مجلد فاخر","Saleh Al-Fawzan",20,0],
+[14,"The Explanation of Imam An-Nawawi's Forty Hadith – Hardback","المنحة الربانية في شرح الأربعين النووية، مجلد","Saleh Al-Fawzan",16,0],
+[15,"The Explanation of Imam An-Nawawi's Forty Hadith – 2 Volumes","المنحة الربانية في شرح الأربعين النووية، مجلدان","Saleh Al-Fawzan",40,0],
+[16,"40 Hadith of An-Nawawiy – Hardcover","الأربعين النووية، 24×17، مجلد","Saleh Al-Fawzan",7,0],
+[17,"40 Hadith of An-Nawawiy A5 – Flexi cover","الأربعين النووية، A5، غلاف مرن","Saleh Al-Fawzan",5,0],
+[18,"40 Hadith of An-Nawawiy – Pocket","الأربعين النووية، 17×10، غلاف","Saleh Al-Fawzan",2,0],
+[19,"The Book of Marriage","آداب الزفاف في السنة المطهرة","Muhammad Nasir al-Din al-Albani",8,0],
+[20,"A Brief Guide to Learning the Prayer","طريقك إلى تعلم صفة صلاة النبي ﷺ",DM,3,0],
+[21,"Qaidatul Burhan for Learning the Recitation of the Quran","قاعدة البرهان في تعليم القراءة بالقرآن","Sheikh Gomaa Farag",12,0],
+[22,"The Explanation of Usul as-Sunnah of Imam Ahmad","شرح أصول السنة",DM,4.5,0],
+[23,"Fortress of the Muslim – Pocket Size","حصن المسلم، حجم الجيب","Sa'eed Ali Wahf al-Qahtani",2.5,0],
+[24,"Fortress of the Muslim A5 – Hardcover","حصن المسلم، A5، مجلد","Sa'eed Ali Wahf al-Qahtani",7,0],
+[25,"Fortress of the Muslim A5 – Softcover","حصن المسلم، A5، غلاف","Sa'eed Ali Wahf al-Qahtani",5,0],
+[26,"Invocations & Ruqyahs","أدعية ورقى، غلاف","Said Bin Wahf Al-Qahtany",2.95,0],
+[27,"My Sincere Advice to Women","","Umm Abdillah al-Waadiyyah",19.95,0],
+[28,"An Explanation of One Hundred Lines of Poetry","الأرجوزة الميئية","Ibn Abi'l Ezz Al Hanafi",8.5,0],
+[29,"Essential Arabic Handwriting and Reading – Full Set","الأساسي في تعلم اللغة العربية، المجموعة الكاملة",DM,21.95,0],
+[30,"Essential Arabic Handwriting and Reading – Book 1","الأساسي في تعلم اللغة العربية، الجزء 1",DM,8.5,0],
+[31,"Essential Arabic Handwriting and Reading – Book 2","الأساسي في تعلم اللغة العربية، الجزء 2",DM,8.5,0],
+[32,"Essential Arabic Handwriting and Reading – Book 3","الأساسي في تعلم اللغة العربية، الجزء 3",DM,8.5,0],
+[33,"Mu'allim Al Qirah Al Arabiyah Maa Qaidah Baghdadiyah","معلم القراءة العربية مع قاعدة بغدادية","Zakaria Husini",5,0],
+[34,"Teach Yourself Arabic","الأساسي في تعلم اللغة العربية (تعلم العربية بنفسك)",DM,7.95,0],
+[35,"The Beneficial Words That Correct Common Mistakes – Complete","الكلمات المفيدة، الكتاب الكامل","Waheed Abdus-Salaam Baaly",8,0],
+[36,"Beneficial Words – 99 Mistakes Related to Purification","الكلمات المفيدة، الطهارة","Waheed Abdus-Salaam Baaly",2.5,0],
+[37,"Beneficial Words – 40 Mistakes: Slips of the Tongue","الكلمات المفيدة، زلات اللسان","Waheed Abdus-Salaam Baaly",2.5,0],
+[38,"Beneficial Words – 170 Mistakes Related to Masjids","الكلمات المفيدة، المساجد","Waheed Abdus-Salaam Baaly",2.5,0],
+[39,"Beneficial Words – 80 Mistakes: Adhaan and Iqaamah","الكلمات المفيدة، الأذان والإقامة","Waheed Abdus-Salaam Baaly",2.5,0],
+[40,"Beneficial Words – 80 Mistakes Related to Creed","الكلمات المفيدة، العقيدة","Waheed Abdus-Salaam Baaly",2.5,0],
+[41,"An Incisive Challenge to the Evil Magicians","تحدٍّ حاسم للسحرة الأشرار","Waheed Abdus-Salaam Baaly",5,0],
+[42,"Remedy of the Heart","شفاء القلوب","Mustafa Al-Adawi",3.95,0],
+[43,"Basics of Islamic Upbringing – Questions and Answers","أساسيات في التربية الإسلامية","Abdullah Hasan Farah",13,0],
+[44,"The Removal of Doubts","كشف الشبهات","Muhammad Ibn Abdul-Wahhab",4,0],
+[45,"The Creed of the Ahlus-Sunnah Wal-Jama'ah","عقيدة أهل السنة والجماعة","Muhammad ibn Saleh al-Uthaymeen",3.99,0],
+["46a","Aqidat-ut-Tawhid – Paperback","عقيدة التوحيد، غلاف","Saalih ibn Fawzaan al-Fawzaan",9.5,0],
+["46b","Aqidat-ut-Tawhid – Hardback","عقيدة التوحيد، مجلد","Saalih ibn Fawzaan al-Fawzaan",10.95,0],
+[47,"Kitab At-Tawhid","كتاب التوحيد","Muhammad bin Abdul-Wahhab",8,0],
+[48,"The Four Fundamental Principles","القواعد الأربع","Muhammad bin Abdul-Wahhab",3.5,0],
+[49,"Maxims of Fiqh","القواعد الفقهية","Abdur-Rahman Bin Nasir As-Sadi",3,0],
+[50,"Hans Wehr Arabic/English Dictionary","قاموس عربي / إنجليزي","J.M Cowan",28,0],
+[51,"الجامع في مسائل مصطلح الحديث","مجلدان","أبي الزبير مشتاق الصالحي",30,0],
+[52,"مجموع فيه عشرة أجزاء حديثية","للإمام أبي عثمان بن أحمد الدقاق، مجلدان","أبي عثمان الدقاق",30,0],
+[53,"تصحيح الحاوي","","أبي حفص عمر بن علي الشافعي",15,9.75],
+[54,"إتحاف الباحثين","ببيان حال عنعنة من اشتهر من المدلسين","أبي الزبير مشتاق الصالحي",10,0],
+[55,"أربعون حديثًا في فضل الصوم","وبعض أحكام الصائمين","أبو محمد الوليد بن محمد شعيرة",10,0],
+[56,"مذكرة أصول الفقه","","أبو حفص بن العربي الأثري",12,7.8],
+[57,"منهج السالكين","وتوضيح الفقه في الدين","عبد الرحمن السعدي، أبي الزبير مشتاق الصالحي",10,6.5],
+[58,"تحفة الدارسين في منهج السالكين 1/5","","عبد الرحمن السعدي، أبي الزبير مشتاق الصالحي",75,48.75],
+[59,"ألف فائدة حديثية منتقاة","","أبي الزبير مشتاق الصالحي",10,6.5],
+[60,"تسلية الكظيم","بتخريج أحاديث وتفسير القرآن الكريم 1/4","أبي إسحاق الحويني",60,40],
+[61,"رياض الصالحين","من كلام سيد المرسلين ﷺ، عربي","محيي الدين النووي",15,9.5],
+[62,"فيض المنان","في شرح اللؤلؤ والمرجان 1/5","محمد فؤاد عبد الباقي",60,39],
+[63,"صفة الصفوة 1/7","","ابن الجوزي البغدادي",115,80],
+[64,"اللمسات الندية في شرح الدرة المضيئة","","صبري سلامة",20,16.25],
+[65,"تبصير الكرام بوقف حمزة وهشام","","صبري سلامة",4.5,2.9],
+[66,"الوسيط في شرح الشاطبية 1/2","","صبري سلامة",48,31.2],
+[67,"عظمة الرسول ﷺ","والرد على الطاعنين في شخصه الكريم","الشيخ محمد بيومي",9,0],
+[68,"صحيح رياض الصالحين A5","من كلام سيد المرسلين ﷺ، حجم صغير","النووي",7,0],
+[69,"جامع شروح العقيدة الواسطية","لشيخ الإسلام ابن تيمية","الفوزان، السعدي، هراس",10,0],
+[70,"السنن في هلاك الأمم","","عبد الله شعبان",6,0],
+[71,"المجموع المفيد","شرح كتاب التوحيد من صحيح البخاري","أبو الحسن سيد تهامي",9,5.8],
+[72,"فتاوى المرأة المسلمة","","محمد بيومي",7,0]
+].map(([id,n,s,a,l,f])=>({id:String(id),n,s,a,l,f}));
+BK.sort((a,b)=>(b.f>0)-(a.f>0));
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),r2=n=>Math.round((n+Number.EPSILON)*100)/100,
+ fmt=n=>(n<0?'-':'')+'$'+Math.abs(+n||0).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}),m=n=>`<bdi class="num" dir="ltr">${fmt(n)}</bdi>`,
+ dig=s=>String(s??'').replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/٫/g,'.').replace(/[,٬\s$]/g,''),num=s=>{const n=parseFloat(dig(s));return n>0?n:0},
+ norm=s=>dig2(String(s)).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f\u064b-\u0655\u0670ـ'’\-]/g,'').replace(/[أإآٱ]/g,'ا').replace(/ى/g,'ي').replace(/ة/g,'ه'),
+ dig2=s=>s.replace(/[٠-٩]/g,d=>'٠١٢٣٤٥٦٧٨٩'.indexOf(d)),
+ hit=(q,t)=>{t=norm(t);return norm(q).split(/\s+/).every(w=>t.includes(w))},
+ today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
+ MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
+ dtx=s=>{const[y,mo,d]=String(s||'').split('-');return d?`${+d} ${MO[mo-1]} ${y}`:''};
+let db=null,ready=false,invs=[],ov={},rate=65,cur=null,tab='new',D;
+const blank=()=>({id:null,num:'',date:'',cust:'',note:'',disc:'',lines:[]});
+const price=b=>ov[b.id]??(b.f||r2(b.l*rate/100)),calc=v=>{const sub=r2(v.lines.reduce((t,l)=>t+r2(l.q*l.p),0)),d=r2(sub*Math.min(100,num(v.disc))/100);return{sub,d,tot:r2(sub-d)}},
+ paid=v=>r2((v.pays||[]).reduce((t,p)=>t+p.a,0)),due=v=>r2(calc(v).tot-paid(v)),nextNum=()=>Math.max(239384,...invs.map(v=>+v.num||0))+1;
+let mt;const say=t=>{($('dlg').open?$('dlg'):document.body).append($('msg'));$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,3800)};
+const keep=()=>{try{localStorage.setItem('dm-draft',JSON.stringify(D))}catch{}};
+const canSave=()=>{if(db&&ready)return true;say('الحفظ غير متاح الآن، انتظر اكتمال الاتصال');return false};
+const wr=async f=>{try{await f();return true}catch(e){say(e.message||'لم يتم الحفظ، حاول مرة أخرى');return false}};
+
+function show(t){tab=t;for(const[k,i]of[['new','new'],['list','list'],['cust','cust-v'],['books','books']])$(i).hidden=k!==t;
+ document.querySelectorAll('nav button').forEach(b=>b.dataset.t===t?b.setAttribute('aria-current','page'):b.removeAttribute('aria-current'));render()}
+document.querySelector('nav').onclick=e=>{const t=e.target.dataset.t;if(t)show(t)};
+function render(){if(tab==='list')rList();if(tab==='cust')rCust();if(tab==='books')rBooks();
+ $('num').placeholder=ready?nextNum():'';$('cl').innerHTML=[...new Set(invs.map(v=>v.cust))].map(c=>`<option value="${esc(c)}">`).join('')}
+
+// الفاتورة
+function fill(){$('nt').textContent=D.id?'تعديل فاتورة '+D.num:'فاتورة جديدة';for(const k of['cust','num','note','disc'])$(k).value=D[k]??'';$('date').value=D.date||today();rLines()}
+function rLines(){$('lines').innerHTML=D.lines.map((l,i)=>`<div class="ln" data-i="${i}"><div><b><bdi>${esc(l.n)}</bdi></b><span class="mut">${esc(l.s)}</span></div><button class="x warn" data-a="x" aria-label="حذف الكتاب">حذف</button>
+<div class="c"><label>الكمية<span class="q"><button data-a="+" aria-label="زيادة">+</button><input id="q${i}" data-k="q" inputmode="numeric" value="${l.q||''}"><button data-a="-" aria-label="نقص">−</button></span></label><label>السعر $<input id="p${i}" data-k="p" inputmode="decimal" value="${l.p}"></label><span class="lt"></span></div></div>`).join('')||'<p class="empty" style="margin:14px 0 0">ابحث عن كتاب واضغط عليه ليظهر هنا بسعره.</p>';sums()}
+function sums(){const c=calc(D);D.lines.forEach((l,i)=>$('lines').children[i].querySelector('.lt').innerHTML=m(r2(l.q*l.p)));
+ $('sum').innerHTML=`<div><span>عدد النسخ</span><span>${D.lines.reduce((t,l)=>t+l.q,0)}</span></div>`+(c.d?`<div><span>المجموع</span>${m(c.sub)}</div><div><span>الخصم</span>${m(-c.d)}</div>`:'')+`<div class="big"><span>الإجمالي</span>${m(c.tot)}</div>`;keep()}
+for(const k of['cust','num','note','disc','date'])$(k).addEventListener('input',()=>{D[k]=$(k).value;sums()});
+$('lines').oninput=e=>{const i=e.target.closest('.ln').dataset.i,k=e.target.dataset.k;D.lines[i][k]=k==='q'?Math.floor(num(e.target.value)):r2(num(e.target.value));sums()};
+$('lines').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('.ln').dataset.i,l=D.lines[i];if(a==='x'){D.lines.splice(i,1);return rLines()}l.q=Math.max(1,l.q+(a==='+'?1:-1));$('q'+i).value=l.q;sums()};
+function rRes(){const q=$('find').value.trim(),r=BK.filter(b=>hit(q,b.n+' '+b.s+' '+b.a));$('res').hidden=false;
+ $('res').innerHTML=r.map(b=>`<button data-id="${b.id}"><span><b><bdi>${esc(b.n)}</bdi></b><span class="mut">${esc(b.s)}</span></span><span class="pr">${m(price(b))}</span></button>`).join('')||'<p class="mut" style="padding:0 14px">لا يوجد كتاب بهذا الاسم.</p>'}
+$('find').onfocus=$('find').oninput=rRes;
+document.addEventListener('pointerdown',e=>{if(!e.target.closest('#res,#find'))$('res').hidden=true});
+$('res').onclick=e=>{const x=e.target.closest('button');if(!x)return;const b=BK.find(b=>b.id===x.dataset.id);let i=D.lines.findIndex(l=>l.id===b.id);
+ if(i<0)i=D.lines.push({id:b.id,n:b.n,s:b.s,q:1,p:price(b)})-1;else D.lines[i].q++;$('find').value='';$('res').hidden=true;rLines();$('q'+i).focus();$('q'+i).select()};
+$('clear').onclick=()=>{D=blank();fill();say('تم المسح')};
+$('save').onclick=async()=>{if(!canSave())return;const cust=D.cust.trim(),n=dig(D.num)||String(nextNum());
+ if(!cust){$('cust').focus();return say('اكتب اسم العميل')}if(!D.lines.length)return say('أضف كتابًا واحدًا على الأقل');if(D.lines.some(l=>!l.q||!l.p))return say('راجع الكمية والسعر في كل سطر');
+ if(!/^\d+$/.test(n))return say('رقم الفاتورة أرقام فقط');if(invs.some(v=>String(v.num)===n&&v.id!==D.id))return say('رقم الفاتورة مستخدم من قبل');
+ const id=D.id||(D.nid=D.nid||'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),auto=!dig(D.num);keep();const v={num:+n,date:D.date||today(),cust,note:D.note.trim(),disc:Math.min(100,num(D.disc)),lines:D.lines.map(l=>({...l}))};
+ $('save').disabled=true;const ok=await wr(()=>D.id?db.change(id,v,D.rev):db.add({...v,id,pays:[]},auto));$('save').disabled=false;
+ if(ok){const nn=invs.find(x=>x.id===id)?.num??n;D=blank();fill();show('list');open(id);say('تم حفظ الفاتورة '+nn)}};
+
+// القوائم
+const wait=()=>`<p class="empty">${db===null&&!ready?'جارٍ تحميل البيانات…':'لا توجد فواتير بعد.'}</p>`,srt=()=>[...invs].sort((a,b)=>b.num-a.num);
+function rList(){const q=$('fl').value.trim(),r=srt().filter(v=>hit(q,v.cust+' '+v.num));
+ $('invs').innerHTML=r.map(v=>{const d=due(v);return`<button class="it" data-id="${esc(v.id)}"><b>${esc(v.cust)}</b><b class="e">${m(calc(v).tot)}</b><span class="mut"><bdi>#${esc(v.num)}</bdi>، ${dtx(v.date)}</span><span class="e mut">${d>0?`<span class="due">باقي ${m(d)}</span>`:'مدفوعة'}</span></button>`}).join('')||(invs.length?'<p class="empty">لا توجد نتيجة.</p>':wait())}
+$('fl').oninput=rList;$('invs').onclick=e=>{const b=e.target.closest('.it');if(b)open(b.dataset.id)};
+function rCust(){const M=new Map;let t=0,p=0;for(const v of invs){const c=M.get(v.cust)||{n:0,t:0,p:0};c.n++;c.t+=calc(v).tot;c.p+=paid(v);M.set(v.cust,c);t+=calc(v).tot;p+=paid(v)}
+ $('kp').innerHTML=[['المبيعات',t],['المدفوع',p],['المتبقي',t-p]].map(([a,b])=>`<div><span class="mut">${a}</span><b>${m(r2(b))}</b></div>`).join('');
+ $('custs').innerHTML=[...M].sort((a,b)=>(b[1].t-b[1].p)-(a[1].t-a[1].p)).map(([k,c])=>`<button class="it" data-c="${esc(k)}"><b>${esc(k)}</b><b class="e ${c.t-c.p>.004?'due':''}">${m(r2(c.t-c.p))}</b><span class="mut">عدد الفواتير: ${c.n}</span><span class="e mut">مبيعات ${m(r2(c.t))}، مدفوع ${m(r2(c.p))}</span></button>`).join('')||wait()}
+$('custs').onclick=e=>{const b=e.target.closest('.it');if(b){$('fl').value=b.dataset.c;show('list')}};
+function rBooks(){if($('bks').contains(document.activeElement))return;if(document.activeElement!==$('rate'))$('rate').value=rate;const q=$('fb').value.trim();
+ $('bks').innerHTML=BK.filter(b=>hit(q,b.n+' '+b.s+' '+b.a)).map(b=>`<div class="bk"><div><b><bdi>${esc(b.n)}</bdi></b><span class="mut">${b.s?esc(b.s)+'<br>':''}الكتالوج <bdi dir="ltr">£${b.l.toFixed(2)}</bdi>، ${ov[b.id]!=null?'سعر معدّل منك':b.f?'سعر صافٍ ثابت':'سعر محسوب '+rate+'%'}</span></div><input id="b${b.id}" data-id="${b.id}" inputmode="decimal" aria-label="سعر الجملة بالدولار" value="${price(b).toFixed(2)}"></div>`).join('')||'<p class="empty">لا يوجد كتاب بهذا الاسم.</p>'}
+$('fb').oninput=rBooks;
+const setp=async p=>{if(await wr(()=>db.setPrice(p)))say('تم حفظ السعر');else{const s=db.last;if(s){ov={...s.ov};rate=s.rate}}rBooks()};
+$('bks').onchange=e=>{const id=e.target.dataset.id,b=BK.find(b=>b.id===id);if(!canSave()){e.target.value=price(b).toFixed(2);return}const n=r2(num(e.target.value));ov={...ov};if(n)ov[id]=n;else delete ov[id];e.target.value=price(b).toFixed(2);setp({book:id,price:n||null})};
+$('rate').onchange=()=>{const n=num($('rate').value);if(!canSave()||!n||n>200){$('rate').value=rate;return}rate=n;setp({rate:n})};
+
+// رسم الفاتورة
+const W=1080,H=1527;
+async function draw(v){try{await Promise.all(['500','700','800'].map(w=>document.fonts.load(w+' 20px Tajawal','كتاب A1')));await $('logo').decode()}catch{}
+ const out=[];let c,y;const F='Tajawal,Tahoma,sans-serif',
+ T=(s,x,yy,o={})=>{let z=o.z||18;c.direction=o.ltr?'ltr':'rtl';c.textAlign=o.al||'center';c.fillStyle=o.c||'#000';do{c.font=`${o.w||700} ${z}px ${F}`;z-=.5}while(o.max&&c.measureText(s).width>o.max&&z>10);c.fillText(s,x,yy)},
+ L=(x1,x2,yy,w,col)=>{c.fillStyle=col;c.fillRect(x1,yy,x2-x1,w)},
+ page=()=>{const k=document.createElement('canvas');k.width=W*1.5;k.height=H*1.5;c=k.getContext('2d');c.scale(1.5,1.5);c.fillStyle='#fff';c.fillRect(0,0,W,H);out.push(k)},
+ head=()=>{for(const[s,x]of[['رقم',996],['اسم الكتاب',692],['الكمية',378],['الاجمالي',121]])T(s,x,y+30,{c:'#666'});T('السعر صافي',265,y+21,{c:'#666'});T('دولار',265,y+41,{c:'#666',z:14});y+=56;L(51,1029,y,1.5,'#aaa')};
+ page();c.drawImage($('logo'),52,80,233,69);['25 Parliament Street','Birmingham','B10 0QJ','Darmakkah.com'].forEach((s,i)=>T(s,56,176+i*23,{al:'left',ltr:1,c:'#888'}));
+ T('فاتورة',1024,174,{al:'right',c:'#888'});T('#'+v.num,1024,210,{al:'right',ltr:1,z:27,w:800});T(dtx(v.date),1024,272,{al:'right',c:'#666'});T('العميل: '+v.cust,1024,307,{al:'right',c:'#666',max:680});if(v.note)T('الحالة: '+v.note,1024,342,{al:'right',c:'#666',max:940});
+ L(51,1029,385,4,'#000');y=427;head();
+ v.lines.forEach((l,i)=>{if(y+58>H-60){page();y=60;head()}const b=y+36;T(String(i+1),996,b,{ltr:1});if(l.s){T(l.n,692,y+24,{max:540,ltr:/^[A-Za-z0-9]/.test(l.n)});T(l.s,692,y+45,{max:540,z:17})}else T(l.n,692,b,{max:540,ltr:/^[A-Za-z0-9]/.test(l.n)});
+  T(String(l.q),378,b,{ltr:1});T(fmt(l.p),265,b,{ltr:1});T(fmt(r2(l.q*l.p)),121,b,{ltr:1});y+=58;L(51,1029,y,1.5,'#aaa')});
+ const k=calc(v),p=paid(v),R=[];if(k.d)R.push(['المجموع',k.sub],['خصم '+v.disc+'%',-k.d]);R.push(['الإجمالي (دولار)',k.tot,1]);if(p)R.push(['المدفوع',p],['المتبقي',r2(k.tot-p),1]);
+ if(y+60+R.length*42>H-40){page();y=40}y+=56;L(51,421,y,4,'#000');y+=8;for(const[a,b,big]of R){y+=42;T(a,415,y,{al:'right',z:big?23:18,w:big?800:700});T(fmt(b),60,y,{al:'left',ltr:1,z:big?24:18,w:big?800:700})}
+ if(out.length>1)out.forEach((q,i)=>{c=q.getContext('2d');T(`${i+1} / ${out.length}`,W/2,H-24,{ltr:1,c:'#888',z:15})});return out}
+
+// نافذة الفاتورة
+let pages=[],armed=0,dr=0;
+async function open(id){cur=id;armed=0;$('del').textContent='حذف';$('pa').value='';$('pd').value=today();if(!$('dlg').open)$('dlg').showModal();await rDlg();$('dlg').scrollTop=0}
+async function rDlg(){const v=invs.find(x=>x.id===cur);if(!v){$('dlg').close();return}$('dt').textContent='فاتورة '+v.num;const n=++dr,g=await draw(v);if(n!==dr)return;pages=g;$('pages').replaceChildren(...pages);
+ const d=due(v);$('bal').innerHTML=`المدفوع ${m(paid(v))}، <span class="${d>0?'due':''}">المتبقي ${m(d)}</span>`;$('pays').innerHTML=(v.pays||[]).map((p,i)=>`<div><span>${dtx(p.d)}</span><b>${m(p.a)}</b><button class="warn" data-i="${i}" style="background:none">حذف</button></div>`).join('')}
+$('close').onclick=()=>$('dlg').close();$('dlg').onclose=()=>cur=null;
+const setPays=async ps=>{const v=invs.find(x=>x.id===cur);if(!canSave()||!v)return;if(await wr(()=>db.change(v.id,{pays:ps},v.rev))){$('pa').value='';render();rDlg();say('تم تحديث الدفعات')}};
+$('padd').onclick=()=>{const a=r2(num($('pa').value)),v=invs.find(x=>x.id===cur);if(!a)return say('اكتب مبلغ الدفعة');if(a>due(v))return say('المبلغ أكبر من المتبقي');setPays([...(v.pays||[]),{a,d:$('pd').value||today()}])};
+$('pays').onclick=e=>{const i=e.target.dataset.i;if(i!=null)setPays(invs.find(x=>x.id===cur).pays.filter((_,j)=>j!=i))};
+$('edit').onclick=()=>{const v=invs.find(x=>x.id===cur);D={id:v.id,rev:v.rev,num:String(v.num),date:v.date,cust:v.cust,note:v.note||'',disc:v.disc||'',lines:v.lines.map(l=>({...l}))};$('dlg').close();fill();show('new');scrollTo(0,0)};
+$('del').onclick=async()=>{if(!armed){armed=1;$('del').textContent='تأكيد الحذف نهائيًا';return}if(!canSave())return;const id=cur;if(await wr(()=>db.remove(id))){if(D.id===id){D=blank();fill()}$('dlg').close();render();say('تم حذف الفاتورة')}};
+const save=(n,b)=>APP.download(n,b);
+const lib=()=>window.jspdf?Promise.resolve():new Promise((r,j)=>{const s=document.createElement('script');s.src='jspdf.js';s.onload=r;s.onerror=()=>{s.remove();j()};document.head.append(s)});
+const mkPdf=()=>{const p=new jspdf.jsPDF({unit:'mm',format:'a4'});pages.forEach((k,i)=>{if(i)p.addPage();p.addImage(k.toDataURL('image/jpeg',.92),'JPEG',0,0,210,297)});return p.output('blob')};
+$('pdf').onclick=async()=>{const n=invs.find(x=>x.id===cur).num;try{await lib()}catch{return say('تعذر تجهيز PDF، تحقق من الاتصال')}save(`invoice-${n}.pdf`,mkPdf())};
+$('shr').hidden=!navigator.canShare?.({files:[new File(['x'],'a.pdf',{type:'application/pdf'})]});
+$('shr').onclick=async()=>{const n=invs.find(x=>x.id===cur).num;try{await lib();await navigator.share({files:[new File([mkPdf()],`invoice-${n}.pdf`,{type:'application/pdf'})]})}catch(e){if(e?.name!=='AbortError')say('لم تتم المشاركة، استخدم تنزيل PDF')}};
+$('png').onclick=()=>{const n=invs.find(x=>x.id===cur).num,o=document.createElement('canvas');o.width=pages[0].width;o.height=pages[0].height*pages.length;pages.forEach((k,i)=>o.getContext('2d').drawImage(k,0,i*k.height));o.toBlob(b=>save(`invoice-${n}.png`,b),'image/png')};
+$('csv').onclick=()=>{const q=s=>{s=String(s??'');if(/^[=+@-]/.test(s))s="'"+s;return'"'+s.replace(/"/g,'""')+'"'},r=[['رقم الفاتورة','التاريخ','العميل','الكتاب','الكمية','السعر','الإجمالي','خصم الفاتورة %']];srt().forEach(v=>v.lines.forEach(l=>r.push([v.num,v.date,v.cust,l.n,l.q,l.p,r2(l.q*l.p),v.disc||0])));save('invoices.csv',new Blob(['\ufeff'+r.map(x=>x.map(q).join(',')).join('\r\n')],{type:'text/csv'}))};
+
+async function start(){try{D=JSON.parse(localStorage.getItem('dm-draft'))}catch{}D={...blank(),...D};fill();show('new');
+ const off=t=>{$('off').textContent=t;$('off').hidden=!t};db=await APP.open(off);if(!db)return;
+ db.prices(p=>{db.last=p;ov={...p.ov};rate=p.rate||65;render()});
+ db.invoices(a=>{invs=a;ready=true;render();if(cur&&$('dlg').open)rDlg()})}
+$('out').onclick=()=>APP.logout();
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+start();
+}
+</script></body></html>
