@@ -1,5 +1,5 @@
 const PREFIX = 'dm-invoices-app-';
-const CACHE_NAME = PREFIX + 'v1';
+const CACHE_NAME = PREFIX + 'v2';
 const ASSETS = ['./', './index.html', './config.js', './api.js', './jspdf.js', './logo.png', './manifest.json', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE_NAME).then((c) => c.addAll(ASSETS)).then(() => self.skipWaiting()));
