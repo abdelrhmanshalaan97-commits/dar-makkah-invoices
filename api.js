@@ -72,6 +72,7 @@ window.APP = (() => {
     setPrice: (p) => call('prices', p),
     books: (f) => sub(() => f(state.books || [])),
     book: (book, del) => call('book', { book, del }),
+    pack: (o) => call('pack', o),
     stock: async (o) => { try { return await call('stock', o); } catch (x) { if (x.code === 'stock_changed') await call('list').catch(() => {}); throw x; } }
   };
   function download(name, blob) {

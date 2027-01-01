@@ -3,6 +3,8 @@
  * فواتير جملة دار مكة: خادم البيانات. يُلصق في Extensions > Apps Script داخل شيت جوجل.
  */
 var SEED = null; /*SEED*/
+/** كشف مخزون يُملأ مرة واحدة من «تجهيز الشيت»: [المعرّف، الاسم، نسخ الكرتونة، العدد]. لا يمس عددًا مسجلًا. */
+var STOCK = null; /*STOCK*/
 
 var T_INV = 'الفواتير', T_SET = 'الإعدادات', T_USERS = 'المستخدمون', T_LOG = 'سجل التعديلات', T_BOOK = 'الكتب والمخزون';
 var HEAD = {};
@@ -10,7 +12,7 @@ HEAD[T_INV] = ['المعرّف', 'رقم الفاتورة', 'التاريخ', '�
 HEAD[T_SET] = ['الاسم', 'القيمة'];
 HEAD[T_USERS] = ['الاسم', 'الصلاحية', 'مفعّل', 'بصمة الرمز', 'تاريخ الإضافة'];
 HEAD[T_LOG] = ['الوقت', 'المستخدم', 'الإجراء', 'المعرّف', 'قبل', 'بعد'];
-HEAD[T_BOOK] = ['المعرّف', 'الكتاب', 'تفاصيل', 'المؤلف', 'سعر الجملة $', 'المخزون', 'النوع'];
+HEAD[T_BOOK] = ['المعرّف', 'الكتاب', 'تفاصيل', 'المؤلف', 'سعر الجملة $', 'المخزون', 'النوع', 'نسخ الكرتونة'];
 var ADDED = 'مضاف', REMOVED = 'محذوف';
 var EDITOR = 'محرر', VIEWER = 'مشاهد', YES = 'نعم', NO = 'لا', FIRST = 239385;
 
@@ -28,14 +30,30 @@ function setup() {
   if (SEED && sheet_(T_INV).getLastRow() < 2) {
     SEED.forEach(function (v) { append_(T_INV, [row_(valid_(v))]); n++; });
   }
+  var k = STOCK ? fillStock_() : 0;
   SpreadsheetApp.flush();
-  SpreadsheetApp.getUi().alert('تم تجهيز الشيت.' + (n ? ' نُقلت ' + n + ' فاتورة.' : '') + '\nالخطوة التالية: إضافة مستخدم.');
+  SpreadsheetApp.getUi().alert('تم تجهيز الشيت.' + (n ? ' نُقلت ' + n + ' فاتورة.' : '') + (k ? ' حُدّث مخزون ' + k + ' كتابًا.' : '') + '\nالخطوة التالية: إضافة مستخدم.');
 }
 
+function fillStock_() {
+  var lock = LockService.getScriptLock(), n = 0;
+  lock.waitLock(20000);
+  try {
+    STOCK.forEach(function (x) {
+      var b = books_().filter(function (y) { return y.id === x[0]; })[0] || { id: x[0], n: x[1], s: '', a: '', p: 0, q: null, k: '', c: null };
+      if (b.q != null && b.c != null) return;
+      if (b.q == null) b.q = x[3];
+      if (b.c == null) b.c = x[2];
+      putBook_(b); n++;
+    });
+    SpreadsheetApp.flush();
+  } finally { lock.releaseLock(); }
+  return n;
+}
 function make_(name) {
-  var ss = ss_();
-  if (ss.getSheetByName(name)) return;
-  var sh = ss.insertSheet(name);
+  var ss = ss_(), sh = ss.getSheetByName(name);
+  if (sh && sh.getLastColumn() >= HEAD[name].length) return;
+  if (!sh) sh = ss.insertSheet(name);
   sh.getRange(1, 1, 1, HEAD[name].length).setValues([HEAD[name]]).setFontWeight('bold');
   sh.setFrozenRows(1);
   sh.setRightToLeft(true);
@@ -85,7 +103,7 @@ function doPost(e) {
       else if (req.action === 'delete') remove_(req, user);
       else if (req.action === 'prices') prices_(req, user);
       else if (req.action === 'book') book_(req, user);
-      else if (req.action === 'stock') stock_(req, user);
+      else if (req.action === 'stock' || req.action === 'pack') stock_(req, user);
       else if (req.action !== 'list') fail_('bad_request');
       SpreadsheetApp.flush();
       return out_({ ok: true, user: user, invoices: read_().map(function (x) { return x.v; }), prices: getPrices_(), books: books_() });
@@ -138,11 +156,11 @@ var BOOK_ID = /^(\d{1,3}[ab]?|c\d{1,6})$/;
 function books_() {
   return rows_(T_BOOK).map(function (r, i) {
     var q = r[5] === '' || isNaN(Number(r[5])) ? null : Number(r[5]);
-    return { id: text_(r[0]), n: text_(r[1]), s: text_(r[2]), a: text_(r[3]), p: Number(r[4]) || 0, q: q, k: text_(r[6]), row: i + 2 };
+    return { id: text_(r[0]), n: text_(r[1]), s: text_(r[2]), a: text_(r[3]), p: Number(r[4]) || 0, q: q, k: text_(r[6]), c: Number(r[7]) > 0 ? Number(r[7]) : null, row: i + 2 };
   }).filter(function (b) { return b.id; });
 }
 function putBook_(b) {
-  var row = [b.id, b.n, b.s, b.a, b.p || '', b.q == null ? '' : b.q, b.k];
+  var row = [b.id, b.n, b.s, b.a, b.p || '', b.q == null ? '' : b.q, b.k, b.c || ''];
   if (b.row) write_(T_BOOK, b.row, [row]); else append_(T_BOOK, [row]);
 }
 /** يرجع كميات الفاتورة القديمة إلى المخزون ويخصم الجديدة. */
@@ -156,6 +174,7 @@ function move_(before, after) {
   });
 }
 function count_(n) { if (typeof n !== 'number' || n % 1 || Math.abs(n) > 1e7) fail_('bad_request'); return n; }
+function pack_(n) { if (n == null) return null; if (!(count_(n) > 0 && n <= 1e5)) fail_('bad_request'); return n; }
 function book_(req, user) {
   var all = books_(), t = req.book || {}, s = function (v) { return String(v == null ? '' : v).trim().replace(/\s+/g, ' ').slice(0, 200); };
   var cur = all.filter(function (b) { return b.id === t.id && b.k === ADDED; })[0], before = cur ? JSON.stringify(cur) : '';
@@ -169,28 +188,31 @@ function book_(req, user) {
   if (!n) fail_('bad_request');
   var same = all.filter(function (b) { return b.k === ADDED && b.n === n && b.s === sub && b.id !== t.id; })[0];
   if (same) {
-    if (!cur && same.a === a && same.p === t.p && same.q === (t.q == null ? null : t.q)) return; // إعادة إرسال بعد انقطاع
+    if (!cur && same.a === a && same.p === t.p && same.q === (t.q == null ? null : t.q) && same.c === (t.c || null)) return; // إعادة إرسال بعد انقطاع
     fail_('dup_book');
   }
   if (cur) { cur.n = n; cur.s = sub; cur.a = a; } else {
     if (!(t.p > 0 && t.p < 1e6)) fail_('bad_request');
     var max = all.reduce(function (m, b) { return b.id.charAt(0) === 'c' ? Math.max(m, Number(b.id.slice(1)) || 0) : m; }, 0);
-    cur = { id: 'c' + (max + 1), n: n, s: sub, a: a, p: r2_(t.p), q: t.q == null ? null : count_(t.q), k: ADDED };
+    cur = { id: 'c' + (max + 1), n: n, s: sub, a: a, p: r2_(t.p), q: t.q == null ? null : count_(t.q), k: ADDED, c: pack_(t.c) };
   }
   putBook_(cur);
   log_(user, before ? 'تعديل كتاب' : 'إضافة كتاب', cur.id, before, JSON.stringify(cur));
 }
-/** was هو العدد الذي رآه المستخدم، فلا يمحو خصمًا حدث من جهاز آخر. */
+/** المخزون أو نسخ الكرتونة. was هو العدد الذي رآه المستخدم، فلا يمحو خصمًا حدث من جهاز آخر. */
 function stock_(req, user) {
   if (!BOOK_ID.test(req.id)) fail_('bad_request');
   var cur = books_().filter(function (b) { return b.id === req.id; })[0];
   if (cur ? cur.k === REMOVED : req.id.charAt(0) === 'c') fail_('no_book');
-  cur = cur || { id: req.id, n: String(req.n || '').slice(0, 200), s: '', a: '', p: 0, q: null, k: '' };
-  var was = req.was == null ? null : req.was, old = cur.q;
-  if (was !== old) fail_('stock_changed');
-  cur.q = req.set == null ? null : count_(req.set);
+  cur = cur || { id: req.id, n: String(req.n || '').slice(0, 200), s: '', a: '', p: 0, q: null, k: '', c: null };
+  var isPack = req.action === 'pack', old = isPack ? cur.c : cur.q;
+  if (isPack) cur.c = pack_(req.set);
+  else {
+    if ((req.was == null ? null : req.was) !== old) fail_('stock_changed');
+    cur.q = req.set == null ? null : count_(req.set);
+  }
   putBook_(cur);
-  log_(user, 'مخزون', cur.id, String(old == null ? '-' : old), String(cur.q == null ? '-' : cur.q));
+  log_(user, isPack ? 'نسخ الكرتونة' : 'مخزون', cur.id, String(old == null ? '-' : old), String(req.set == null ? '-' : req.set));
 }
 
 /** يغيّر النسبة أو سعر كتاب واحد، فلا يمسح مستخدم أسعار غيره. */
@@ -282,7 +304,7 @@ function rows_(name) {
 /** الأرقام تُكتب أرقامًا ليمكن جمعها، وكل ما عداها نص صريح. */
 function write_(name, row, values) {
   sheet_(name).getRange(row, 1, values.length, values[0].length)
-    .setNumberFormats(values.map(function (r) { return r.map(function (v, i) { return typeof v !== 'number' ? '@' : i === (name === T_BOOK ? 5 : 1) ? '0' : '0.00'; }); }))
+    .setNumberFormats(values.map(function (r) { return r.map(function (v, i) { return typeof v !== 'number' ? '@' : (name === T_BOOK ? i > 4 : i === 1) ? '0' : '0.00'; }); }))
     .setValues(values.map(function (r) { return r.map(safe_); }));
 }
 function append_(name, values) {
