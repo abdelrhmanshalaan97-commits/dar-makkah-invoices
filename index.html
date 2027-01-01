@@ -54,7 +54,9 @@ nav button{background:none;color:#c9d0ea;border-radius:8px 8px 0 0;padding:8px 2
 #sum{background:var(--navy);color:#fff;border-radius:10px;padding:16px;margin:18px 0 12px;display:grid;gap:4px}#sum div{display:flex;justify-content:space-between}#sum .big{font-size:26px;font-weight:800;line-height:1.3}
 .it{display:grid;grid-template-columns:1fr auto;gap:2px 12px;width:100%;text-align:start;background:none;border-radius:0;border-bottom:1px solid var(--line);padding:14px 0;font-weight:400}.it b{font-size:17px}.it .e{text-align:end}.due{color:var(--red);font-weight:700}
 .kp{display:grid;grid-template-columns:repeat(3,1fr);background:var(--soft);border-radius:10px;margin-bottom:12px}.kp div{padding:12px}.kp b{display:block;font-size:clamp(16px,4.6vw,26px);line-height:1.3}
-.bk{display:grid;grid-template-columns:1fr 104px;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.bk{display:grid;grid-template-columns:1fr 300px;gap:8px 14px;align-items:end;padding:14px 0;border-bottom:1px solid var(--line)}
+.bk .f{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:end}.bk .f input{padding:8px 10px}.bk .f button{padding:8px 12px}.low{border-color:var(--red);color:var(--red);font-weight:700}
+@media(max-width:620px){.bk{grid-template-columns:1fr}}
 .empty{background:var(--soft);padding:26px 16px;border-radius:10px;text-align:center}
 @media(max-width:420px){.ln .c{grid-template-columns:138px 1fr auto;gap:8px}.lt{min-width:70px;font-size:16px}}
 </style>
@@ -71,13 +73,13 @@ nav button{background:none;color:#c9d0ea;border-radius:8px 8px 0 0;padding:8px 2
 </section>
 <section id="list" hidden><h2>الفواتير</h2><div class="row" style="margin-bottom:8px"><input id="fl" type="search" placeholder="بحث بالعميل أو رقم الفاتورة" style="flex:1 1 200px"><button id="csv">تصدير CSV</button></div><div id="invs"></div></section>
 <section id="cust-v" hidden><h2>حسابات العملاء</h2><div class="kp" id="kp"></div><div id="custs"></div></section>
-<section id="books" hidden><h2>الكتب وأسعار الجملة</h2>
+<section id="books" hidden><div class="row" style="justify-content:space-between;align-items:center;margin-bottom:16px"><h2 style="margin:0">الكتب والمخزون</h2><button class="main" id="nb">إضافة كتاب</button></div>
 <div class="form"><label class="w">بحث<input id="fb" type="search" placeholder="اسم الكتاب أو المؤلف"></label><label>نسبة الجملة من سعر الكتالوج %<input id="rate" inputmode="decimal"></label></div>
-<p class="mut">غيّر أي سعر ويُحفظ مباشرة. افرغ الخانة للرجوع إلى السعر الأصلي. الفواتير المحفوظة لا تتأثر.</p><div id="bks"></div></section>
+<p class="mut">غيّر السعر أو المخزون ويُحفظ مباشرة. كل فاتورة تحفظها تخصم من المخزون، وتعديلها أو حذفها يعيد الفرق. الكتاب الذي خانة مخزونه فارغة لا يُتابع.</p><div id="bks"></div></section>
 <p class="mut" style="margin:36px 0 0"><span id="who"></span> <button id="out" style="margin-inline-start:8px">خروج</button></p>
 </main>
 <style>
-.ro #save,.ro #edit,.ro #del,.ro #padd,.ro #pays button{display:none}
+.ro #save,.ro #nb,.ro .bk button,.ro #res .new,.ro #edit,.ro #del,.ro #padd,.ro #pays button{display:none}
 #login{width:min(420px,calc(100% - 32px))}#login form{padding:22px;display:grid;gap:14px}#login img{width:190px;background:#fff;padding:8px;border-radius:6px}
 dialog{border:0;padding:0;width:min(860px,100%);max-width:100%;max-height:100%;background:var(--bg);color:var(--ink);border-radius:10px}dialog::backdrop{background:#0009}
 #dlg>div{padding:16px}#dlg canvas{width:100%;display:block;border:1px solid var(--line);margin-bottom:10px;background:#fff}
@@ -90,6 +92,10 @@ dialog{border:0;padding:0;width:min(860px,100%);max-width:100%;max-height:100%;b
 <h2 style="font-size:21px;margin:18px 0 6px">الدفعات</h2><div id="bal"></div><div id="pays"></div>
 <div class="form" style="margin:12px 0"><label>المبلغ $<input id="pa" inputmode="decimal"></label><label>تاريخ الدفعة<input id="pd" type="date"></label><button class="main w" id="padd">تسجيل دفعة</button></div>
 </div></dialog>
+<dialog id="bd"><form id="bf" style="padding:18px;display:grid;gap:14px"><h2 id="bt" style="margin:0"></h2><p class="mut" id="bn" style="margin:0"></p>
+<label class="bi">اسم الكتاب<input id="b-n" autocomplete="off" maxlength="200"></label><label class="bi">تفاصيل (اختياري)<input id="b-s" autocomplete="off" maxlength="200" placeholder="مثال: مجلدان، غلاف"></label><label class="bi">المؤلف (اختياري)<input id="b-a" autocomplete="off" maxlength="200"></label>
+<label class="bp">سعر الجملة $<input id="b-p" inputmode="decimal" autocomplete="off"></label><label class="bq"><span id="bql"></span><input id="b-q" inputmode="numeric" autocomplete="off"></label>
+<div class="row"><button class="main" id="bs" style="flex:1"></button><button type="button" id="bx">إلغاء</button><button type="button" id="bdel" class="warn">حذف الكتاب</button></div></form></dialog>
 <dialog id="login"><form id="lf"><img src="logo.png" alt="دار مكة العالمية"><h2 style="margin:0">فواتير الجملة</h2><label>رمز الدخول<input id="lc" type="password" autocomplete="current-password" dir="ltr" required></label><button class="main" id="lb">دخول</button><p id="le" class="due" role="alert" style="margin:0;min-height:24px"></p></form></dialog>
 <div id="msg" role="status" hidden></div>
 <script src="config.js"></script><script src="api.js"></script>
@@ -181,11 +187,12 @@ const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=
  today=()=>{const d=new Date;return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')},
  MO=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'],
  dtx=s=>{const[y,mo,d]=String(s||'').split('-');return d?`${+d} ${MO[mo-1]} ${y}`:''};
+let CB=[],ST={},short=0;const all=()=>[...CB,...BK],qn=b=>ST[b.id]??null;
 let db=null,ready=false,invs=[],ov={},rate=65,cur=null,tab='new',D;
 const blank=()=>({id:null,num:'',date:'',cust:'',note:'',disc:'',lines:[]});
 const price=b=>ov[b.id]??(b.f||r2(b.l*rate/100)),calc=v=>{const sub=r2(v.lines.reduce((t,l)=>t+r2(l.q*l.p),0)),d=r2(sub*Math.min(100,num(v.disc))/100);return{sub,d,tot:r2(sub-d)}},
  paid=v=>r2((v.pays||[]).reduce((t,p)=>t+p.a,0)),due=v=>r2(calc(v).tot-paid(v)),nextNum=()=>Math.max(239384,...invs.map(v=>+v.num||0))+1;
-let mt;const say=t=>{($('dlg').open?$('dlg'):document.body).append($('msg'));$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,3800)};
+let mt;const say=t=>{(document.querySelector('dialog[open]')||document.body).append($('msg'));$('msg').textContent=t;$('msg').hidden=false;clearTimeout(mt);mt=setTimeout(()=>$('msg').hidden=true,3800)};
 const keep=()=>{try{localStorage.setItem('dm-draft',JSON.stringify(D))}catch{}};
 const canSave=()=>{if(db&&ready)return true;say('الحفظ غير متاح الآن، انتظر اكتمال الاتصال');return false};
 const wr=async f=>{try{await f();return true}catch(e){say(e.message||'لم يتم الحفظ، حاول مرة أخرى');return false}};
@@ -199,22 +206,27 @@ function render(){if(tab==='list')rList();if(tab==='cust')rCust();if(tab==='book
 // الفاتورة
 function fill(){$('nt').textContent=D.id?'تعديل فاتورة '+D.num:'فاتورة جديدة';for(const k of['cust','num','note','disc'])$(k).value=D[k]??'';$('date').value=D.date||today();rLines()}
 function rLines(){$('lines').innerHTML=D.lines.map((l,i)=>`<div class="ln" data-i="${i}"><div><b><bdi>${esc(l.n)}</bdi></b><span class="mut">${esc(l.s)}</span></div><button class="x warn" data-a="x" aria-label="حذف الكتاب">حذف</button>
-<div class="c"><label>الكمية<span class="q"><button data-a="+" aria-label="زيادة">+</button><input id="q${i}" data-k="q" inputmode="numeric" value="${l.q||''}"><button data-a="-" aria-label="نقص">−</button></span></label><label>السعر $<input id="p${i}" data-k="p" inputmode="decimal" value="${l.p}"></label><span class="lt"></span></div></div>`).join('')||'<p class="empty" style="margin:14px 0 0">ابحث عن كتاب واضغط عليه ليظهر هنا بسعره.</p>';sums()}
-function sums(){const c=calc(D);D.lines.forEach((l,i)=>$('lines').children[i].querySelector('.lt').innerHTML=m(r2(l.q*l.p)));
+<div class="c"><label>الكمية<span class="q"><button data-a="+" aria-label="زيادة">+</button><input id="q${i}" data-k="q" inputmode="numeric" value="${l.q||''}"><button data-a="-" aria-label="نقص">−</button></span></label><label>السعر $<input id="p${i}" data-k="p" inputmode="decimal" value="${l.p}"></label><span class="lt"></span></div><span class="av mut" style="grid-column:1/-1"></span></div>`).join('')||'<p class="empty" style="margin:14px 0 0">ابحث عن كتاب واضغط عليه ليظهر هنا بسعره.</p>';sums()}
+// المتاح للسطر: المخزون الحالي مع ما خُصم سابقًا لنفس الفاتورة عند تعديلها
+const avail=l=>{const s=ST[l.id];return s==null?null:s+(D.id?(invs.find(v=>v.id===D.id)?.lines||[]).reduce((t,x)=>t+(x.id===l.id?x.q:0),0):0)},lacks=l=>{const a=avail(l);return a!=null&&l.q>a};
+function stk(){if(short){short=0;$('save').textContent='حفظ الفاتورة'}D.lines.forEach((l,i)=>{const e=$('lines').children[i].querySelector('.av'),a=avail(l);e.textContent=a==null?'':lacks(l)?`المخزون لا يكفي، المتاح ${a}`:`المتاح ${a}، يبقى ${a-l.q}`;e.className='av '+(lacks(l)?'due':'mut')})}
+function sums(){stk();const c=calc(D);D.lines.forEach((l,i)=>$('lines').children[i].querySelector('.lt').innerHTML=m(r2(l.q*l.p)));
  $('sum').innerHTML=`<div><span>عدد النسخ</span><span>${D.lines.reduce((t,l)=>t+l.q,0)}</span></div>`+(c.d?`<div><span>المجموع</span>${m(c.sub)}</div><div><span>الخصم</span>${m(-c.d)}</div>`:'')+`<div class="big"><span>الإجمالي</span>${m(c.tot)}</div>`;keep()}
 for(const k of['cust','num','note','disc','date'])$(k).addEventListener('input',()=>{D[k]=$(k).value;sums()});
 $('lines').oninput=e=>{const i=e.target.closest('.ln').dataset.i,k=e.target.dataset.k;D.lines[i][k]=k==='q'?Math.floor(num(e.target.value)):r2(num(e.target.value));sums()};
 $('lines').onclick=e=>{const a=e.target.dataset.a;if(!a)return;const i=+e.target.closest('.ln').dataset.i,l=D.lines[i];if(a==='x'){D.lines.splice(i,1);return rLines()}l.q=Math.max(1,l.q+(a==='+'?1:-1));$('q'+i).value=l.q;sums()};
-function rRes(){const q=$('find').value.trim(),r=BK.filter(b=>hit(q,b.n+' '+b.s+' '+b.a));$('res').hidden=false;
- $('res').innerHTML=r.map(b=>`<button data-id="${b.id}"><span><b><bdi>${esc(b.n)}</bdi></b><span class="mut">${esc(b.s)}</span></span><span class="pr">${m(price(b))}</span></button>`).join('')||'<p class="mut" style="padding:0 14px">لا يوجد كتاب بهذا الاسم.</p>'}
+function rRes(){const q=$('find').value.trim(),r=all().filter(b=>hit(q,b.n+' '+b.s+' '+b.a));$('res').hidden=false;
+ $('res').innerHTML=r.map(b=>`<button data-id="${b.id}"><span><b><bdi>${esc(b.n)}</bdi></b><span class="mut">${esc(b.s)}</span>${qn(b)==null?'':`<span class="${qn(b)>0?'mut':'due'}" style="display:block;font-size:14px">المخزون ${qn(b)}</span>`}</span><span class="pr">${m(price(b))}</span></button>`).join('')||'<p class="mut" style="padding:0 14px">لا يوجد كتاب بهذا الاسم.</p>'+(db&&q?'<button class="new"><b>إضافة كتاب جديد بهذا الاسم</b></button>':'')}
 $('find').onfocus=$('find').oninput=rRes;
 document.addEventListener('pointerdown',e=>{if(!e.target.closest('#res,#find'))$('res').hidden=true});
-$('res').onclick=e=>{const x=e.target.closest('button');if(!x)return;const b=BK.find(b=>b.id===x.dataset.id);let i=D.lines.findIndex(l=>l.id===b.id);
+$('res').onclick=e=>{const x=e.target.closest('button');if(!x)return;if(x.classList.contains('new')){$('res').hidden=true;return bOpen('new',null,$('find').value.trim(),pick)}pick(all().find(b=>b.id===x.dataset.id))};
+const pick=b=>{let i=D.lines.findIndex(l=>l.id===b.id);
  if(i<0)i=D.lines.push({id:b.id,n:b.n,s:b.s,q:1,p:price(b)})-1;else D.lines[i].q++;$('find').value='';$('res').hidden=true;rLines();$('q'+i).focus();$('q'+i).select()};
 $('clear').onclick=()=>{D=blank();fill();say('تم المسح')};
 $('save').onclick=async()=>{if(!canSave())return;const cust=D.cust.trim(),n=dig(D.num)||String(nextNum());
  if(!cust){$('cust').focus();return say('اكتب اسم العميل')}if(!D.lines.length)return say('أضف كتابًا واحدًا على الأقل');if(D.lines.some(l=>!l.q||!l.p))return say('راجع الكمية والسعر في كل سطر');
  if(!/^\d+$/.test(n))return say('رقم الفاتورة أرقام فقط');if(invs.some(v=>String(v.num)===n&&v.id!==D.id))return say('رقم الفاتورة مستخدم من قبل');
+ if(D.lines.some(lacks)&&!short){short=1;$('save').textContent='حفظ رغم نقص المخزون';return say('المخزون لا يكفي لبعض الكتب. اضغط مرة أخرى للحفظ رغم ذلك')}
  const id=D.id||(D.nid=D.nid||'i'+Date.now().toString(36)+Math.random().toString(36).slice(2,6)),auto=!dig(D.num);keep();const v={num:+n,date:D.date||today(),cust,note:D.note.trim(),disc:Math.min(100,num(D.disc)),lines:D.lines.map(l=>({...l}))};
  $('save').disabled=true;const ok=await wr(()=>D.id?db.change(id,v,D.rev):db.add({...v,id,pays:[]},auto));$('save').disabled=false;
  if(ok){const nn=invs.find(x=>x.id===id)?.num??n;D=blank();fill();show('list');open(id);say('تم حفظ الفاتورة '+nn)}};
@@ -228,11 +240,33 @@ function rCust(){const M=new Map;let t=0,p=0;for(const v of invs){const c=M.get(
  $('kp').innerHTML=[['المبيعات',t],['المدفوع',p],['المتبقي',t-p]].map(([a,b])=>`<div><span class="mut">${a}</span><b>${m(r2(b))}</b></div>`).join('');
  $('custs').innerHTML=[...M].sort((a,b)=>(b[1].t-b[1].p)-(a[1].t-a[1].p)).map(([k,c])=>`<button class="it" data-c="${esc(k)}"><b>${esc(k)}</b><b class="e ${c.t-c.p>.004?'due':''}">${m(r2(c.t-c.p))}</b><span class="mut">عدد الفواتير: ${c.n}</span><span class="e mut">مبيعات ${m(r2(c.t))}، مدفوع ${m(r2(c.p))}</span></button>`).join('')||wait()}
 $('custs').onclick=e=>{const b=e.target.closest('.it');if(b){$('fl').value=b.dataset.c;show('list')}};
-function rBooks(){if($('bks').contains(document.activeElement))return;if(document.activeElement!==$('rate'))$('rate').value=rate;const q=$('fb').value.trim();
- $('bks').innerHTML=BK.filter(b=>hit(q,b.n+' '+b.s+' '+b.a)).map(b=>`<div class="bk"><div><b><bdi>${esc(b.n)}</bdi></b><span class="mut">${b.s?esc(b.s)+'<br>':''}الكتالوج <bdi dir="ltr">£${b.l.toFixed(2)}</bdi>، ${ov[b.id]!=null?'سعر معدّل منك':b.f?'سعر صافٍ ثابت':'سعر محسوب '+rate+'%'}</span></div><input id="b${b.id}" data-id="${b.id}" inputmode="decimal" aria-label="سعر الجملة بالدولار" value="${price(b).toFixed(2)}"></div>`).join('')||'<p class="empty">لا يوجد كتاب بهذا الاسم.</p>'}
+function rBooks(){const f=document.activeElement;if(f&&f.tagName==='INPUT'&&$('bks').contains(f))return;if(f!==$('rate'))$('rate').value=rate;const q=$('fb').value.trim();
+ $('bks').innerHTML=all().filter(b=>hit(q,b.n+' '+b.s+' '+b.a)).map(b=>{const s=qn(b);return`<div class="bk" data-id="${b.id}"><div><b><bdi>${esc(b.n)}</bdi></b><span class="mut">${b.s?esc(b.s)+'<br>':''}${b.c?'كتاب مضاف منك':`الكتالوج <bdi dir="ltr">£${b.l.toFixed(2)}</bdi>، ${ov[b.id]!=null?'سعر معدّل منك':b.f?'سعر صافٍ ثابت':'سعر محسوب '+rate+'%'}`}</span></div><div class="f"><label>السعر $<input id="b${b.id}" data-k="p" inputmode="decimal" value="${price(b).toFixed(2)}"></label><label>المخزون<input id="s${b.id}" data-k="q" data-was="${s??''}" inputmode="numeric" placeholder="غير محدد" class="${s!=null&&s<=0?'low':''}" value="${s??''}"></label><button data-a="${b.c?'edit':'in'}">${b.c?'تعديل':'وارد'}</button></div></div>`}).join('')||'<p class="empty">لا يوجد كتاب بهذا الاسم.</p>'}
 $('fb').oninput=rBooks;
 const setp=async p=>{if(await wr(()=>db.setPrice(p)))say('تم حفظ السعر');else{const s=db.last;if(s){ov={...s.ov};rate=s.rate}}rBooks()};
-$('bks').onchange=e=>{const id=e.target.dataset.id,b=BK.find(b=>b.id===id);if(!canSave()){e.target.value=price(b).toFixed(2);return}const n=r2(num(e.target.value));ov={...ov};if(n)ov[id]=n;else delete ov[id];e.target.value=price(b).toFixed(2);setp({book:id,price:n||null})};
+const int=s=>{s=dig(s).replace('−','-');return/^-?\d{1,7}$/.test(s)?+s:null};
+$('bks').onchange=e=>{const el=e.target,b=all().find(b=>b.id===el.closest('.bk').dataset.id);if(el.dataset.k==='q')return setq(b,el);
+ if(!canSave()){el.value=price(b).toFixed(2);return}const n=r2(num(el.value));ov={...ov};if(n)ov[b.id]=n;else delete ov[b.id];el.value=price(b).toFixed(2);setp({book:b.id,price:n||null})};
+async function setq(b,el){const was=el.dataset.was===''?null:+el.dataset.was,n=int(el.value),bad=dig(el.value)!==''&&n==null;if(bad)say('اكتب عددًا صحيحًا');
+ const ok=!bad&&canSave()&&(n===was||await wr(()=>db.stock({id:b.id,n:b.n,was,set:n})));if(ok&&n!==was)say(n==null?'توقفت متابعة مخزون هذا الكتاب':'تم حفظ المخزون: '+n);
+ const now=qn(b);el.value=el.dataset.was=now??'';el.classList.toggle('low',now!=null&&now<=0)}
+$('bks').onclick=e=>{const a=e.target.dataset.a;if(a)bOpen(a,all().find(b=>b.id===e.target.closest('.bk').dataset.id))};
+// نافذة الكتاب: new إضافة، edit تعديل كتاب مضاف مع الوارد، in كمية واردة
+let B={};
+function bOpen(k,b,name,done){if(!canSave())return;B={k,b,done,arm:0};const N=k==='new',E=k==='edit';$('bt').textContent=N?'كتاب جديد':E?'تعديل كتاب':'كمية واردة';
+ $('bn').textContent=N?'':(k==='in'?b.n+'. ':'')+(qn(b)==null?'المخزون غير محدد بعد':'المخزون الحالي '+qn(b));$('bn').hidden=N;
+ document.querySelectorAll('.bi').forEach(x=>x.hidden=k==='in');document.querySelector('.bp').hidden=!N;$('bdel').hidden=!E;$('bdel').textContent='حذف الكتاب';
+ $('bql').textContent=N?'المخزون الحالي (اختياري)':E?'كمية واردة تُضاف (اختياري)':'الكمية التي وصلت';$('bs').textContent=N?'إضافة الكتاب':E?'حفظ':'إضافة إلى المخزون';
+ $('b-n').value=N?name||'':b.n;$('b-s').value=N?'':b.s;$('b-a').value=N?'':b.a;$('b-p').value=$('b-q').value='';$('bd').showModal();$(k==='in'?'b-q':name?'b-p':'b-n').focus()}
+$('nb').onclick=()=>bOpen('new',null,$('fb').value.trim()&&!all().some(b=>hit($('fb').value.trim(),b.n))?$('fb').value.trim():'');
+$('bx').onclick=()=>$('bd').close();
+$('bf').onsubmit=async e=>{e.preventDefault();const{k,b,done}=B,n=$('b-n').value.trim().replace(/\s+/g,' '),s=$('b-s').value.trim().replace(/\s+/g,' '),a=$('b-a').value.trim().replace(/\s+/g,' '),q=int($('b-q').value),hasQ=dig($('b-q').value)!=='',p=r2(num($('b-p').value));
+ if(k!=='in'&&!n)return say('اكتب اسم الكتاب');if(k==='new'&&!p)return say('اكتب سعر الجملة');if(hasQ&&(q==null||q<0)||k==='in'&&!q)return say('اكتب الكمية رقمًا صحيحًا');
+ if(k!=='in'&&all().some(x=>x!==b&&x.id!==b?.id&&norm(x.n)===norm(n)&&norm(x.s)===norm(s)))return say('يوجد كتاب بنفس الاسم والتفاصيل');
+ $('bs').disabled=true;const ok=await wr(async()=>{if(k==='new')await db.book({n,s,a,p,q:hasQ?q:null});else{if(k==='edit'&&(n!==b.n||s!==b.s||a!==b.a)){await db.book({id:b.id,n,s,a});B.b={...b,n,s,a}}if(q)await db.stock({id:b.id,n,was:qn(b),set:(qn(b)||0)+q})}});$('bs').disabled=false;
+ if(!ok){if(k!=='new')$('bn').textContent='المخزون الحالي '+(qn(b)??'غير محدد');return}$('bd').close();render();say(k==='new'?'تمت إضافة الكتاب':q?'المخزون الآن '+qn(b):'تم الحفظ');
+ if(done){const x=CB.find(x=>x.n===n&&x.s===s);if(x)done(x)}};
+$('bdel').onclick=async()=>{if(!B.arm){B.arm=1;$('bdel').textContent='تأكيد الحذف';return}if(await wr(()=>db.book({id:B.b.id},true))){$('bd').close();render();say('تم حذف الكتاب. الفواتير القديمة لا تتأثر')}};
 $('rate').onchange=()=>{const n=num($('rate').value);if(!canSave()||!n||n>200){$('rate').value=rate;return}rate=n;setp({rate:n})};
 
 // رسم الفاتورة
@@ -275,7 +309,8 @@ $('csv').onclick=()=>{const q=s=>{s=String(s??'');if(/^[=+@-]/.test(s))s="'"+s;r
 async function start(){try{D=JSON.parse(localStorage.getItem('dm-draft'))}catch{}D={...blank(),...D};fill();show('new');
  const off=t=>{$('off').textContent=t;$('off').hidden=!t};db=await APP.open(off);if(!db)return;
  db.prices(p=>{db.last=p;ov={...p.ov};rate=p.rate||65;render()});
- db.invoices(a=>{invs=a;ready=true;render();if(cur&&$('dlg').open)rDlg()})}
+ db.books(a=>{ST={};CB=[];for(const b of a){if(b.k==='محذوف')continue;ST[b.id]=b.q;if(b.k==='مضاف')CB.unshift({id:b.id,n:b.n,s:b.s,a:b.a,l:0,f:b.p,c:1})}});
+ db.invoices(a=>{invs=a;ready=true;render();stk();if(cur&&$('dlg').open)rDlg()})}
 $('out').onclick=()=>APP.logout();
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 start();

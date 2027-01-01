@@ -4,7 +4,8 @@ window.APP = (() => {
   const MSG = {
     unauthorized: 'رمز الدخول غير صحيح أو موقوف', forbidden: 'صلاحيتك مشاهدة فقط', dup_num: 'رقم الفاتورة مستخدم من قبل',
     conflict: 'تغيّرت الفاتورة من جهاز آخر. افتحها من القائمة وأعد التعديل', busy: 'الشيت مشغول الآن، حاول بعد لحظات',
-    too_big: 'الفاتورة أكبر من الحد المسموح', not_ready: 'الشيت غير مجهز بعد', bad_request: 'راجع بيانات الفاتورة', network: 'لا يوجد اتصال بالشيت، حاول مرة أخرى'
+    dup_book: 'هذا الكتاب مضاف من قبل', no_book: 'هذا الكتاب لم يعد موجودًا', stock_changed: 'تغيّر المخزون قبل الحفظ. راجع العدد الجديد ثم أعد المحاولة',
+    too_big: 'الفاتورة أكبر من الحد المسموح', not_ready: 'الشيت غير مجهز بعد', bad_request: 'راجع البيانات المكتوبة', network: 'لا يوجد اتصال بالشيت، حاول مرة أخرى'
   };
   let code = '', state = null, seq = 0, applied = 0;
   const subs = [];
@@ -68,7 +69,10 @@ window.APP = (() => {
     add: (v, auto) => save(v, '', auto),
     change: (id, v, rev) => { const c = inv(id); if (!c) throw fail('conflict'); return save({ ...c, ...v, id }, rev || c.rev, false); },
     remove: (id) => { const c = inv(id); return call('delete', { id, rev: c && c.rev }); },
-    setPrice: (p) => call('prices', p)
+    setPrice: (p) => call('prices', p),
+    books: (f) => sub(() => f(state.books || [])),
+    book: (book, del) => call('book', { book, del }),
+    stock: async (o) => { try { return await call('stock', o); } catch (x) { if (x.code === 'stock_changed') await call('list').catch(() => {}); throw x; } }
   };
   function download(name, blob) {
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name; document.body.append(a); a.click(); a.remove();
